@@ -7,7 +7,7 @@ export function station(host,{cash=false,connect,clear}){
  root.innerHTML=`<style>
  :host{display:block;font:15px/1.5 system-ui;color:#e2fff7;overflow-wrap:anywhere;text-align:left}
  *{box-sizing:border-box}button,a,select,input{display:inline-block;font:inherit;color:#effffa;background:#091915;border:1px solid #376659;border-radius:12px;padding:10px 12px;min-height:44px;cursor:pointer;max-width:100%;margin:3px;text-decoration:none}
- button[aria-pressed=true],.primary{background:var(--accent,#20dccb);color:black;font-weight:700}button:disabled{opacity:.62;cursor:default}strong,summary{color:var(--accent,#20dccb)}p{margin:9px 0}small{color:#afccc4}h3{font-size:21px;margin:14px 0 6px}section,article{padding:10px 0;border-top:1px solid #214a3c;margin-top:10px}summary{cursor:pointer}nav{display:grid;grid-template-columns:repeat(3,1fr)}nav button{padding:6px;font-size:13px}input{width:100%}:focus-visible{outline:2px solid white}
+ button[aria-pressed=true],.primary{background:var(--accent,#20dccb);color:black;font-weight:700}button:disabled{opacity:.62;cursor:default}strong,summary{color:var(--accent,#20dccb)}p{margin:9px 0}small{color:#afccc4}h3{font-size:21px;margin:14px 0 6px}section,article{padding:10px 0;border-top:1px solid #214a3c;margin-top:10px}summary{cursor:pointer}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav small{grid-column:1/-1;margin:5px 3px 0}nav button{padding:6px;font-size:13px}input{width:100%}:focus-visible{outline:2px solid white}
  </style><nav aria-label="Exchange options"></nav><div id="bar"></div><div id="account" role="status"></div><section></section><div id="links"></div>`;
  const nav=root.querySelector('nav'),bar=root.querySelector('#bar'),box=root.querySelector('section'),status=root.querySelector('#account'),links=root.querySelector('#links');
  let network='Devnet',wallet=null,view=null,abort,revision=0,page='Assets',pair=pairs[0],amount='',loading=false,message='';
@@ -20,16 +20,25 @@ export function station(host,{cash=false,connect,clear}){
   for(const value of values)s.add(new Option(value,value));
   s.value=initial;s.onchange=()=>change(s.value);return s;
  }
- for(const name of tools)if(!cash||['Assets','Transactions'].includes(name))button(nav,name,()=>open(name));
- if(!cash)link(links,'1AGE Cash','https://1age.cash/');
+ for(const name of tools){
+  if(cash && !['Assets','Transactions'].includes(name))continue;
+  if(!cash && name==='Swap')el(nav,'small','Market tools');
+  if(!cash && name==='Assets')el(nav,'small','Wallet activity');
+  button(nav,name,()=>open(name));
+ }
+ if(!cash){
+  link(links,'1AGE Cash','https://1age.cash/');
+  link(links,'Send','https://1age.cash/?station=send');
+  link(links,'Receive','https://1age.cash/?station=receive');
+ }
  else link(links,'Exchange','https://1age.exchange/');
  link(links,'Page account','https://1age.page/identity/plus.html?surface=page');
- link(links,'Cash purchase status','https://cash-api-staging.up.railway.app/?view=account&station=add');
- el(links,'p','Cash checkout is staging only. Internal credits, experimental Devnet 1AC and the separate $1AGE project are distinct.');
+ link(links,'Buy in 1AGE Cash','https://1age.cash/?station=add');
+ el(links,'p','1AGE Cash manages your wallet. Real payments are disabled. Internal credits, experimental Devnet 1AC and the separate $1AGE project are distinct.');
  function open(name){page=tools.includes(name)?name:'Assets';render();}
  function render(){
   const rev=++revision;
-  for(const b of nav.children)b.setAttribute('aria-pressed',String(b.textContent===page));
+  for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===page));
   bar.replaceChildren();box.replaceChildren();status.replaceChildren();
   select(bar,'Read network',Object.keys(networks),network,n=>{network=n;load(wallet);});
   if(!wallet){

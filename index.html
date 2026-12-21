@@ -1,10 +1,130 @@
-<!doctype html>
-<html lang="en"><head><script>/* Session 006: default World lobby; existing spatial workspace remains available at ?workspace=1. */
-(()=>{const q=new URLSearchParams(location.search);if((location.pathname==='/'||location.pathname==='/index.html')&&!location.hash&&(!location.search||q.get('entry')==='lobby'))location.replace('https://1age.world/?entry=exchange');})();</script><base href="./spatial/"><link rel="canonical" href="https://1age.exchange/"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#05070d"><title>1AGE Exchange — Financial platform</title><link rel="icon" href="../favicon-brand.svg"><style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070d;color:#e5f4ff;font:15px system-ui}#scene{position:absolute;inset:0;touch-action:none}canvas{display:block;width:100%;height:100%}button,a{color:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #b0ecff;outline-offset:3px}#actions{position:fixed;z-index:50;left:50%;bottom:calc(max(14px,env(safe-area-inset-bottom)) + 12px);transform:translateX(-50%);display:flex;align-items:center;gap:5px;padding:4px 7px;background:#122231d9;border:1px solid #92c3da80;border-radius:40px;box-shadow:0 4px 20px #0008}#actions button{width:36px;height:36px;border:1px solid #a8d9ec66;border-radius:50%;background:#243849;color:#e2f4ff;display:grid;place-items:center;padding:0}#actions button.brand{width:47px;height:47px;background:#101f2e;border-color:#a1e5ff;box-shadow:0 0 14px #65c9ff44}#actions img{width:36px;height:36px;object-fit:contain}#actions svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}body #oneage-controller .oneage-stick{width:clamp(64px,12vmin,106px);height:clamp(64px,12vmin,106px);bottom:max(14px,env(safe-area-inset-bottom));background:#14243377;border:1px solid #a6d5ea99}body #oneage-controller .oneage-stick:first-child{left:max(10px,env(safe-area-inset-left))}body #oneage-controller .oneage-stick:nth-child(2){right:max(10px,env(safe-area-inset-right))}body #oneage-controller .oneage-knob{background:#bbdef025;border:1px solid #abd5eb99;font-size:0}dialog{background:#101d2bf2;color:#e7f5ff;border:1px solid #91c9df88;border-radius:18px;padding:22px;width:min(360px,90vw);max-height:80vh}dialog::backdrop{background:#03070bb0}dialog a,dialog button,dialog select{display:block;width:100%;margin-top:12px;padding:12px;border:1px solid #739bb36b;border-radius:9px;background:#1c3144;color:inherit;text-decoration:none;font:inherit}dialog h2{margin-top:0;font-size:18px}#status{position:fixed;top:env(safe-area-inset-top);left:50%;transform:translateX(-50%);padding:7px 12px;border-radius:0 0 10px 10px;background:#08121ac9;font-size:12px;pointer-events:none;max-width:90%;text-align:center}#status:empty{display:none}@media(max-width:360px){#actions{gap:3px;padding:3px}#actions button{width:32px;height:32px}#actions button.brand{width:42px;height:42px}} 
-dialog{overflow:auto;overscroll-behavior:contain}dialog [hidden]{display:none!important}dialog dd{margin:6px 0 16px;overflow-wrap:anywhere;font:13px monospace}dialog dt{font-size:12px;color:#b7d1df}dialog button:disabled{opacity:.6}dialog p{line-height:1.45}
-.utility-guide{margin-top:20px;border-top:1px solid #739bb36b;padding-top:12px}.utility-guide label{display:block}.utility-card{padding:12px;border:1px solid #739bb36b;border-radius:12px;margin:10px 0;background:#0b1824}.utility-card p{font-size:13px;margin:8px 0}.utility-card a{font-size:13px}
-</style><meta name="description" content="1AGE Exchange — Explore a financial platform in development for the 1AGE ecosystem.">
+<!DOCTYPE html>
+<html lang="en" data-app-intro="exchange" style="--intro-accent:#50E3D4">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, user-scalable=no, initial-scale=1.0">
+		<title>1AGE Exchange</title>
+		<style>
+html, body, #canvas {
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+body {
+	color: white;
+	background-color: black;
+	overflow: hidden;
+	touch-action: none;
+}
+
+#canvas {
+	display: block;
+}
+
+#canvas:focus {
+	outline: none;
+}
+
+#status, #status-splash, #status-progress {
+	position: absolute;
+	left: 0;
+	right: 0;
+}
+
+#status, #status-splash {
+	top: 0;
+	bottom: 0;
+}
+
+#status {
+	background-color: #242424;
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	align-items: center;
+	visibility: hidden;
+}
+
+#status-splash {
+	max-height: 100%;
+	max-width: 100%;
+	margin: auto;
+}
+
+#status-splash.show-image--false {
+	display: none;
+}
+
+#status-splash.fullsize--true {
+	height: 100%;
+	width: 100%;
+	object-fit: contain;
+}
+
+#status-splash.use-filter--false {
+	image-rendering: pixelated;
+}
+
+#status-progress, #status-notice {
+	display: none;
+}
+
+#status-progress {
+	bottom: 10%;
+	width: 50%;
+	margin: 0 auto;
+}
+
+#status-notice {
+	background-color: #5b3943;
+	border-radius: 0.5rem;
+	border: 1px solid #9b3943;
+	color: #e0e0e0;
+	font-family: 'Noto Sans', 'Droid Sans', Arial, sans-serif;
+	line-height: 1.3;
+	margin: 0 2rem;
+	overflow: hidden;
+	padding: 1rem;
+	text-align: center;
+	z-index: 1;
+}
+
+/* Shared World intro: a loading surface, not a separate homepage. */
+#status {
+  position: fixed; inset: 0; z-index: 10; visibility: visible;
+  background: #000; padding: 24px; box-sizing: border-box;
+  overflow-y: auto; touch-action: pan-y; font-family: system-ui, sans-serif;
+}
+#world-intro { text-align: center; max-width: 36rem; width: 100%; }
+#world-intro img { display: block; margin: 0 auto; width: min(30vw, 132px); height: auto; }
+#world-intro h1 { font-size: clamp(22px, 5vw, 36px); letter-spacing: .12em; font-weight: 600; line-height: 1.1; padding-left: .12em; margin: -0.45em 0 0; }
+#oneage-earth-canvas { display: block; width: min(36vw, 144px, 23vh); height: auto; margin: min(2.5vh, 18px) auto 0; }
+#intro-retry { font: inherit; border: 0; border-radius: 5px; background: #1bfd9c; padding: 12px 22px; color: black; cursor: pointer; }
+#intro-phase { color: #b9b9b9; margin: 12px 0; }
+#intro-messages { text-align: left; margin: 18px auto; color: #e7e7e7; line-height: 1.5; overflow-wrap: anywhere; }
+#intro-messages p { margin: 8px 0; }
+#intro-ack { background: #1bfd9c; color: #03110a; font: 600 15px system-ui; border: 0; border-radius: 5px; padding: 12px 22px; cursor: pointer; }
+@media (max-height: 480px) {
+  #world-intro img { display: block; margin: 0 auto; width: 68px; }
+  #world-intro h1 { margin-top: -5px; font-size: 20px; }
+  #intro-phase { margin: 5px 0; }
+}
+#status:has(#intro-messages:not([hidden])) { justify-content: safe center; }
+#intro-ack:focus-visible { outline: 2px solid white; outline-offset: 4px; }
+#status-progress { position: static; max-width: 300px; width: 85%; height: 8px; margin: 12px auto; accent-color: #1bfd9c; }
+#status-notice { margin: 12px 0; max-width: 36rem; overflow-wrap: anywhere; }
+[hidden] { display: none !important; }
+
+html[data-app-intro] #oneage-earth-canvas { display:none!important; }
+html[data-app-intro] #world-intro h1 { color:var(--intro-accent); margin:12px 0 0; }
+html[data-app-intro] #status-progress { accent-color:var(--intro-accent); }
+html[data-app-intro] #intro-phase { color:white; }
+html[data-app-intro] #status-progress::-webkit-progress-value { background:var(--intro-accent); }
+</style>
+		<link rel="canonical" href="https://1age.exchange/">
+<link rel="icon" href="/favicon-brand.svg">
+<meta name="description" content="1AGE Exchange — Explore a financial platform in development for the 1AGE ecosystem.">
 <meta property="og:description" content="1AGE Exchange — Explore a financial platform in development for the 1AGE ecosystem.">
 <meta property="og:title" content="1AGE Exchange — Financial platform">
 
@@ -17,4 +137,28 @@ dialog{overflow:auto;overscroll-behavior:contain}dialog [hidden]{display:none!im
 <meta name="twitter:image" content="https://1age.com/assets/1age-logo.png">
 <meta name="twitter:card" content="summary">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","url":"https://1age.exchange/","name":"1AGE Exchange","description":"1AGE Exchange — Explore a financial platform in development for the 1AGE ecosystem.","publisher":{"@type":"Organization","name":"1AGETHE3RD Virtual Studio","url":"https://1agethe3rd.com/"}}</script>
-</head><body><main id="scene" aria-label="Walkable Exchange financial center"></main><div id="status" role="status">Loading Exchange financial center…</div><nav id="actions" aria-label="Spatial controls"><button id="interact" aria-label="Interact with nearest station"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="12" cy="12" r="8"/></svg></button><button class="brand" id="menu" aria-label="1AGE menu"><img src="../shared/1age-logo.svg" alt="1AGE"></button><button id="reset" aria-label="Return to arrival point"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9h-6v-6h-4v6H4z"/></svg></button></nav><dialog id="panel" aria-labelledby="panel-title"><h2 id="panel-title"></h2><div id="panel-body"></div><form method="dialog"><button>Close</button></form></dialog><noscript>JavaScript is required for this prototype. <a href="../application.html">Open existing Exchange</a></noscript><script type="module" src="./exchange-center.mjs"></script></body></html>
+<script>
+const params=new URLSearchParams(location.search);
+if(params.get('workspace')==='1') location.replace('/spatial/index.html');
+else if(['Swap','Convert','Trade','Collateral','Assets','Transactions'].includes(params.get('tool')))
+  location.replace('/application.html?tool='+params.get('tool'));
+// The shared player resolves the Exchange host. Ignore stale destination overrides.
+else if(['entry','platform'].some(key=>params.has(key))) {
+  params.delete('entry');params.delete('platform');
+  history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);
+}
+</script>
+</head>
+<body>
+<canvas id="canvas" tabindex="0">JavaScript and WebGL 2 are required.</canvas>
+<div id="status"><div id="world-intro">
+<img src="https://1age.com/assets/1age-logo.svg" alt="1AGE" width="132" height="132">
+<h1>EXCHANGE</h1>
+<progress id="status-progress" aria-label="Exchange download progress"></progress>
+<p id="intro-phase" role="status">0%</p>
+</div>
+<div id="status-notice" role="alert"></div>
+<button id="intro-retry" hidden>Try again</button></div>
+<script src="https://1age.world/index.js"></script>
+<script type="module" src="./lobby.mjs"></script>
+</body></html>

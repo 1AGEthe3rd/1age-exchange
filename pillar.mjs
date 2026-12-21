@@ -1,7 +1,7 @@
 // Installed only for direct Exchange and Cash arrivals, after player render.
 import {createWalletView} from './wallets.mjs';
 import {station} from './station.mjs';
-const entry=new URLSearchParams(location.search).get('entry');
+const entry=location.hostname==='1age.exchange'?'exchange':new URLSearchParams(location.search).get('entry');
 if(['exchange','cash'].includes(entry)&&!document.getElementById('oneage-wallet-station')){
  const cash=entry==='cash';
  const trigger=document.createElement('button');
