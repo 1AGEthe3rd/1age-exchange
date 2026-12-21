@@ -2,7 +2,7 @@ import {readWallet,format,quantity,cashMint,networks} from './chain.mjs';
 export const tools=['Swap','Convert','Trade','Collateral','Assets','Transactions'];
 const dp={SOL:9,USDC:6,'1AC':2};
 const pairs=['SOL → 1AC','1AC → SOL','USDC → 1AC','1AC → USDC'];
-export function station(host,{cash=false,connect,clear}){
+export function station(host,{cash=false,connect,clear,quick=false,onSelect}){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML=`<style>
  :host{display:block;font:15px/1.5 system-ui;color:#e2fff7;overflow-wrap:anywhere;text-align:left}
@@ -20,11 +20,30 @@ export function station(host,{cash=false,connect,clear}){
   for(const value of values)s.add(new Option(value,value));
   s.value=initial;s.onchange=()=>change(s.value);return s;
  }
+ if(quick){
+  const css=el(root,'link','');css.rel='stylesheet';css.href='./tools.css?v=quick1';
+  const wallet=el(root,'div','');wallet.id='connection';wallet.append(bar,status);
+  root.append(box,nav,wallet);
+  document.querySelector('#wallet').append(links);
+ }
+ const icons=[
+  'M3 7h18l-4-4M21 17H3l4 4',
+  'M4 10a8 8 0 0 1 14-3l2 3m0-5v5h-5M20 14a8 8 0 0 1-14 3l-2-3m0 5v-5h5',
+  'M3 19V5m0 14h18M6 14l5-5 4 3 6-7m-5 0h5v5',
+  'M12 2l8 3v6q0 7-8 11-8-4-8-11V5zM9 12l2 2 4-5',
+  'M3 6h18v14H3zM3 6l13-4v4M21 11h-6v4h6',
+  'M3 12a9 9 0 1 0 3-6L3 9M3 4v5h5M12 7v5l3 2'
+ ];
  for(const name of tools){
   if(cash && !['Assets','Transactions'].includes(name))continue;
   if(!cash && name==='Swap')el(nav,'small','Market tools');
   if(!cash && name==='Assets')el(nav,'small','Wallet activity');
-  button(nav,name,()=>open(name));
+  const tab=button(nav,name,()=>open(name));
+  if(quick){
+   const i=tools.indexOf(name);
+   tab.style.setProperty('--tone',['#1bfd9c','#69baff','#ff986b','#c5a2ff','#ffda69','#63e7ee'][i]);
+   tab.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[i]+'"/></svg>');
+  }
  }
  if(!cash){
   link(links,'1AGE Cash','https://1age.cash/');
@@ -35,7 +54,7 @@ export function station(host,{cash=false,connect,clear}){
  link(links,'Page account','https://1age.page/identity/plus.html?surface=page');
  link(links,'Buy in 1AGE Cash','https://1age.cash/?station=add');
  el(links,'p','1AGE Cash manages your wallet. Real payments are disabled. Internal credits, experimental Devnet 1AC and the separate $1AGE project are distinct.');
- function open(name){page=tools.includes(name)?name:'Assets';render();}
+ function open(name){page=tools.includes(name)?name:'Assets';render();onSelect?.(page);}
  function render(){
   const rev=++revision;
   for(const b of nav.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.textContent===page));
@@ -43,7 +62,7 @@ export function station(host,{cash=false,connect,clear}){
   select(bar,'Read network',Object.keys(networks),network,n=>{network=n;load(wallet);});
   if(!wallet){
    button(bar,'Connect Solana',connect).className='primary';
-   note(status,'Read-only. Connecting shares your public address with the selected Solana RPC. No signature requested.');
+   note(status,quick?'Read-only. Your public address is shared with the selected Solana RPC.':'Read-only. Connecting shares your public address with the selected Solana RPC. No signature requested.');
   }else{
    button(bar,'Refresh',()=>load(wallet)).disabled=loading;
    button(bar,'Clear',clear);
@@ -65,8 +84,8 @@ export function station(host,{cash=false,connect,clear}){
     try{const x=quantity(amount,dp[from]);if(view&&from in view.balances&&x>view.balances[from])feedback.textContent='Insufficient available balance.';}
     catch(e){feedback.textContent=e.message;}
    };input.oninput();
-   note(box,'Receive — '+to+' · Rate, network fee, slippage and price impact unavailable.');
-   note(box,network==='Devnet'?'No verified 1AC liquidity pool or executable route.':'No approved Mainnet 1AC. Devnet assets cannot be used here.');
+   note(box,quick?'Receive '+to+' · Pricing and fees unavailable.':'Receive — '+to+' · Rate, network fee, slippage and price impact unavailable.');
+   note(box,quick?(network==='Devnet'?'No verified Devnet liquidity.':'Mainnet 1AC is unavailable.'):network==='Devnet'?'No verified 1AC liquidity pool or executable route.':'No approved Mainnet 1AC. Devnet assets cannot be used here.');
    button(box,'Swap unavailable').disabled=true;
   }else if(page==='Assets'){
    note(box,'Available balances use finalized Solana records. Refresh after wallet activity.');

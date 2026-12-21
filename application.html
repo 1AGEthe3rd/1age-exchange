@@ -1,14 +1,19 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="theme-color" content="#000000"><title>1AGE Exchange — Financial platform (preview)</title><link rel="icon" href="./shared/1age-logo.svg"><link rel="stylesheet" href="exchange.css"><link rel="stylesheet" href="virtual-entry.css">
-<link rel="canonical" href="https://1age.exchange/application.html">
-<meta name="description" content="1AGE Exchange — Explore a financial platform in development for the 1AGE ecosystem.">
-<meta property="og:title" content="1AGE Exchange — Financial platform (preview)">
-<meta property="og:description" content="1AGE Exchange — Explore a financial platform in development for the 1AGE ecosystem.">
-<meta property="og:url" content="https://1age.exchange/application.html">
-<meta property="og:site_name" content="1AGE Exchange">
-<meta property="og:type" content="website">
-<meta name="twitter:title" content="1AGE Exchange — Financial platform (preview)">
-<meta name="twitter:description" content="1AGE Exchange — Explore a financial platform in development for the 1AGE ecosystem.">
-<meta property="og:image" content="https://1age.com/assets/1age-logo.png">
-<meta name="twitter:image" content="https://1age.com/assets/1age-logo.png">
-<meta name="twitter:card" content="summary">
-</head><body><header><button id="menu" aria-expanded="false" aria-label="1AGE menu"><img src="./shared/1age-logo.svg" alt="1AGE"></button><nav id="menu-links" hidden><a href="https://1age.store/">Store</a><a href="https://1age.com/experiences/blog/">Blog</a></nav><a href="https://1age.com/">Home</a></header><main><div id="scene" class="scene" tabindex="0" role="group" aria-label="3D Exchange scene. Arrow keys rotate; plus and minus zoom."><p class="fallback-note">Financial services view · use the accessible controls.</p><div class="scene-tools"><button data-view="left">Rotate left</button><button data-view="right">Rotate right</button><button data-view="reset">Reset view</button></div></div><section class="arrival"><p>1AGE EXCHANGE</p><h1>Your financial space.</h1><p>Independent wallets. One place to explore.</p></section><nav class="service-controls" aria-label="Exchange services"><button id="wallet-open">Wallet view</button><button id="services-open">Exchange tools</button></nav><section id="panel" hidden aria-labelledby="panel-title"><button id="close-panel">Close</button><h2 id="panel-title" tabindex="-1">Wallet view</h2><div id="wallet-panel"><p>Connect only when you choose. This build requests a public account view, not a signature or transaction.</p><button id="connect-evm">Connect injected EVM wallet</button><button id="connect-solana">Connect injected Solana wallet</button><button id="clear-wallet">Clear local view</button><dl id="wallet-details" hidden><dt>Wallet family</dt><dd id="wallet-family"></dd><dt>Public account</dt><dd id="wallet-address"></dd><dt>Network</dt><dd id="wallet-chain"></dd></dl><p>Open Services for finalized Solana balances and receipts. Clearing this view leaves wallet permissions unchanged. Public addresses are queried through the selected Solana RPC. Page identity stays separate.</p></div><div id="services-panel" hidden></div><p id="status" role="status">Explore freely. No account or wallet is required.</p></section><footer>Read-only connection build. No live trading, signing, transfers or banking services.</footer></main><script type="module" src="exchange.js"></script><script type="module" src="./shared/gamepad.mjs"></script></body></html>
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#000000">
+<title>1AGE Exchange</title>
+<link rel="icon" href="./shared/1age-logo.svg">
+<link rel="stylesheet" href="exchange.css?v=quick1">
+<script type="module" src="./shared/app-menu.mjs"></script>
+<script type="module" src="./exchange.js?v=quick1"></script>
+</head><body>
+<main>
+<header><app-menu></app-menu><h1>Exchange</h1></header>
+<div id="services-panel"></div>
+<details id="wallet"><summary>Wallet options</summary>
+<div id="wallet-panel"><p>Connect only when you choose. This build requests a public account view, not a signature or transaction.</p><button id="connect-evm">Connect injected EVM wallet</button><button id="connect-solana">Connect injected Solana wallet</button><button id="clear-wallet">Clear local view</button><dl id="wallet-details" hidden><dt>Wallet family</dt><dd id="wallet-family"></dd><dt>Public account</dt><dd id="wallet-address"></dd><dt>Network</dt><dd id="wallet-chain"></dd></dl><p>Clearing this view leaves wallet permissions unchanged. Public addresses are queried through the selected Solana RPC. Page identity stays separate.</p></div>
+<p id="status" role="status"></p></details>
+</main></body></html>
