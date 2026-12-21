@@ -16,7 +16,7 @@ export function createWalletView(providers,onChange=()=>{}){
    if(typeof chain!=='string'||!/^0x[0-9a-f]+$/i.test(chain))throw Error('Invalid chain response.');snapshot={kind:'evm',address,chain};
   }else if(kind==='solana'){
    const p=providers.solana;if(!p||typeof p.connect!=='function')throw Error('No supported injected Solana wallet detected.');
-   const removes=[watch(p,'accountChanged',()=>clear()),watch(p,'disconnect',()=>clear())];cleanup=()=>removes.forEach(fn=>fn());
+   const removes=[watch(p,'accountChanged',()=>{if(snapshot)clear();}),watch(p,'disconnect',()=>clear())];cleanup=()=>removes.forEach(fn=>fn());
    const r=await p.connect();if(run!==version)return;snapshot={kind:'solana',address:solAddress(r?.publicKey),chain:'Cluster not verified'};
   }else throw Error('Unsupported wallet family.');emit();return this.current();
   }catch(e){if(run===version)clear();throw Error(e?.code===4001?'Wallet connection declined. No transaction was requested.':e?.message||'Wallet connection failed.');}
