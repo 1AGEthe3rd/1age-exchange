@@ -148,7 +148,7 @@ else if(['entry','platform'].some(key=>params.has(key))) {
   history.replaceState(null,'',location.pathname+(params.size?'?'+params:'')+location.hash);
 }
 </script>
-</head>
+<link rel="stylesheet" href="/experience.css"></head>
 <body>
 <canvas id="canvas" tabindex="0">JavaScript and WebGL 2 are required.</canvas>
 <div id="status"><div id="world-intro">
@@ -161,4 +161,4 @@ else if(['entry','platform'].some(key=>params.has(key))) {
 <button id="intro-retry" hidden>Try again</button></div>
 <script src="https://1age.world/index.js"></script>
 <script type="module" src="./lobby.mjs"></script>
-</body></html>
+<a class="age-live" aria-label="1AGE Live" title="1AGE Live" href="https://1age.live/"></a></body></html>
