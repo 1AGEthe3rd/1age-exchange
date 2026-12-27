@@ -1,7 +1,6 @@
 import {readWallet,format,quantity,cashMint,networks} from './chain.mjs';
 export const tools=['Swap','Convert','Trade','Collateral','Assets','Transactions'];
 const dp={SOL:9,USDC:6,'1AC':2};
-const pairs=['SOL → 1AC','1AC → SOL','USDC → 1AC','1AC → USDC'];
 export function station(host,{cash=false,connect,clear,quick=false,onSelect}){
  const root=host.attachShadow({mode:'open'});
  root.innerHTML=`<style>
@@ -10,7 +9,7 @@ export function station(host,{cash=false,connect,clear,quick=false,onSelect}){
  button[aria-pressed=true],.primary{background:var(--accent,#20dccb);color:black;font-weight:700}button:disabled{opacity:.62;cursor:default}strong,summary{color:var(--accent,#20dccb)}p{margin:9px 0}small{color:#afccc4}h3{font-size:21px;margin:14px 0 6px}section,article{padding:10px 0;border-top:1px solid #214a3c;margin-top:10px}summary{cursor:pointer}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}nav small{grid-column:1/-1;margin:5px 3px 0}nav button{padding:6px;font-size:13px}input{width:100%}:focus-visible{outline:2px solid white}
  </style><nav aria-label="Exchange options"></nav><div id="bar"></div><div id="account" role="status"></div><section></section><div id="links"></div>`;
  const nav=root.querySelector('nav'),bar=root.querySelector('#bar'),box=root.querySelector('section'),status=root.querySelector('#account'),links=root.querySelector('#links');
- let network='Devnet',wallet=null,view=null,abort,revision=0,page='Assets',pair=pairs[0],amount='',loading=false,message='';
+ let network='Devnet',wallet=null,view=null,abort,revision=0,page='Assets',loading=false,message='';
  function el(parent,tag,text){const elem=document.createElement(tag);elem.textContent=text;parent.append(elem);return elem;}
  const note=(p,text)=>el(p,'p',text);
  function link(parent,text,url){const a=el(parent,'a',text);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;}
@@ -52,7 +51,7 @@ export function station(host,{cash=false,connect,clear,quick=false,onSelect}){
  }
  else link(links,'Exchange','https://1age.exchange/');
  link(links,'Page account','https://1age.page/identity/plus.html?surface=page');
- link(links,'Buy in 1AGE Cash','https://1age.cash/?station=add');
+ note(links,'Pre-launch · Buy 1AC — Coming Soon.');
  el(links,'p','1AGE Cash manages your wallet. Real payments are disabled. Internal credits, experimental Devnet 1AC and the separate $1AGE project are distinct.');
  function open(name){page=tools.includes(name)?name:'Assets';render();onSelect?.(page);}
  function render(){
@@ -74,18 +73,7 @@ export function station(host,{cash=false,connect,clear,quick=false,onSelect}){
   if(view)for(const [asset,value] of Object.entries(view.balances))note(status,format(value,dp[asset])+' '+asset);
   el(box,'h3',page);
   if(page==='Swap'){
-   select(box,'Swap direction',pairs,pair,v=>{pair=v;amount='';render();});
-   const [from,to]=pair.split(' → ');
-   const input=el(box,'input','');input.inputMode='decimal';input.placeholder='Amount in '+from;input.setAttribute('aria-label',input.placeholder);input.value=amount;input.maxLength=22;
-   const feedback=note(box,'');
-   input.oninput=()=>{
-    amount=input.value.trim();feedback.textContent='';
-    if(!amount)return;
-    try{const x=quantity(amount,dp[from]);if(view&&from in view.balances&&x>view.balances[from])feedback.textContent='Insufficient available balance.';}
-    catch(e){feedback.textContent=e.message;}
-   };input.oninput();
-   note(box,quick?'Receive '+to+' · Pricing and fees unavailable.':'Receive — '+to+' · Rate, network fee, slippage and price impact unavailable.');
-   note(box,quick?(network==='Devnet'?'No verified Devnet liquidity.':'Mainnet 1AC is unavailable.'):network==='Devnet'?'No verified 1AC liquidity pool or executable route.':'No approved Mainnet 1AC. Devnet assets cannot be used here.');
+   note(box,'1AC swaps are disabled on every network during pre-launch.');
    button(box,'Swap unavailable').disabled=true;
   }else if(page==='Assets'){
    note(box,'Available balances use finalized Solana records. Refresh after wallet activity.');
